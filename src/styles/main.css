@@ -1,0 +1,121 @@
+/* Ajustes generales del documento. */
+* {
+  box-sizing: border-box;
+}
+
+/* Fondo, letra y color principal de la página. */
+body {
+  margin: 0;
+  background: #f1f5f9;
+  color: #1e293b;
+  font-family: Arial, sans-serif;
+}
+
+/* Centra la aplicación y limita su ancho máximo. */
+.app-shell {
+  width: min(1100px, 100%);
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+.app-header {
+  margin-bottom: 24px;
+}
+
+.app-header h1 {
+  margin: 0 0 6px;
+  font-size: 28px;
+}
+
+.app-header p {
+  margin: 0;
+  color: #64748b;
+}
+
+/* Separa el selector, editores y botones. */
+.transpiler-page {
+  display: grid;
+  gap: 16px;
+}
+
+.example-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #475569;
+}
+
+.example-picker select,
+button {
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font: inherit;
+}
+
+/* Coloca JavaScript y PHP uno al lado del otro. */
+.workspace {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.editor-card {
+  display: grid;
+  gap: 8px;
+  font-weight: 700;
+}
+
+/* Estilo compartido para los dos campos de código. */
+.code-area {
+  width: 100%;
+  min-height: 360px;
+  padding: 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  color: #1e293b;
+  font: 14px/1.5 Consolas, monospace;
+  resize: vertical;
+}
+
+.code-area:focus {
+  outline: 2px solid #2563eb;
+  outline-offset: 1px;
+}
+
+/* Diferencia el área PHP, que es de solo lectura. */
+.code-output {
+  background: #f8fafc;
+}
+
+/* Alinea los botones de acciones. */
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+button {
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+}
+
+.clear-button {
+  border-color: #cbd5e1;
+  background: #fff;
+  color: #334155;
+}
+
+.message {
+  margin: 0;
+  color: #475569;
+}
+
+/* En pantallas pequeñas, muestra los editores en una columna. */
+@media (max-width: 700px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}

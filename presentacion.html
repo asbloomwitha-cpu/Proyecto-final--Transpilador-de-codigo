@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transpilador de JavaScript a PHP</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #e2e8f0;
+      color: #1e293b;
+      font-family: Arial, sans-serif;
+    }
+
+    .slide {
+      display: none;
+      width: min(1000px, calc(100% - 32px));
+      min-height: 580px;
+      margin: 28px auto 16px;
+      padding: 48px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px #0f172a18;
+    }
+
+    .slide.active {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    h1 { margin: 0 0 20px; font-size: 42px; }
+    h2 { margin: 0 0 24px; font-size: 32px; }
+    h3 { margin: 0 0 8px; font-size: 20px; }
+    p, li { font-size: 19px; line-height: 1.5; }
+    ul { padding-left: 24px; }
+
+    .columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .box {
+      padding: 18px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+
+    pre {
+      overflow: auto;
+      margin: 0;
+      padding: 16px;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font: 15px/1.6 Consolas, monospace;
+    }
+
+    .flow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 28px 0;
+    }
+
+    .step {
+      padding: 14px 18px;
+      border-radius: 8px;
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: bold;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 8px 16px 24px;
+    }
+
+    button {
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 6px;
+      background: #2563eb;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      background: #94a3b8;
+      cursor: default;
+    }
+
+    #counter { min-width: 56px; text-align: center; }
+
+    @media (max-width: 650px) {
+      .slide { min-height: 0; padding: 28px 22px; }
+      h1 { font-size: 34px; }
+      h2 { font-size: 27px; }
+      p, li { font-size: 17px; }
+      .columns { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="slide active">
+      <h1>Transpilador de JavaScript a PHP</h1>
+      <p>Una aplicación sencilla que convierte algunas instrucciones de JavaScript a su equivalente en PHP.</p>
+    </section>
+
+    <section class="slide">
+      <h2>¿Qué es un transpilador?</h2>
+      <p>Es un programa que transforma código de un lenguaje de programación a otro lenguaje.</p>
+      <div class="box">
+        <p><strong>En este proyecto:</strong> JavaScript es la entrada y PHP es el resultado.</p>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2>Pasos del programa</h2>
+      <div class="flow">
+        <span class="step">Escribir JavaScript</span>
+        <span aria-hidden="true">→</span>
+        <span class="step">Revisar sintaxis</span>
+        <span aria-hidden="true">→</span>
+        <span class="step">Cambiar instrucciones</span>
+        <span aria-hidden="true">→</span>
+        <span class="step">Mostrar PHP</span>
+      </div>
+      <p>La interfaz está hecha con React. Los ejemplos ayudan a probar las conversiones.</p>
+    </section>
+
+    <section class="slide">
+      <h2>De JavaScript a PHP</h2>
+      <div class="columns">
+        <div class="box">
+          <h3>Entrada</h3>
+          <pre>let nombre = "Mundo";
+console.log("Hola " + nombre);</pre>
+        </div>
+        <div class="box">
+          <h3>Salida</h3>
+          <pre>&lt;?php
+$nombre = "Mundo";
+echo "Hola " . $nombre . "\n";
+?&gt;</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2>Validar el código — validator.js</h2>
+      <pre>export function validateJavaScript(code) {
+  if (typeof code !== 'string' || !code.trim()) {
+    return { valid: false, error: 'Escribe código JavaScript.' };
+  }
+
+  try {
+    new Function(code);
+    return { valid: true };
+  } catch (error) {
+    return {
+      valid: false,
+      error: `Error de sintaxis: ${error.message}`
+    };
+  }
+}</pre>
+      <ul>
+        <li>Primero rechaza una entrada vacía.</li>
+        <li><code>new Function</code> comprueba la sintaxis sin ejecutar el programa.</li>
+        <li>Si encuentra un error, lo devuelve para mostrarlo en pantalla.</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <h2>Convertir variables — transpiler.js</h2>
+      <pre>codigo = codigo.replace(
+  /\b(?:let|const|var)\s+(\w+)\s*=/g,
+  '$$$1 ='
+);</pre>
+      <div class="box">
+        <p>La expresión regular busca una declaración y guarda el nombre de la variable en el grupo <code>(\w+)</code>.</p>
+        <p>En el reemplazo, <code>$$</code> escribe el signo <code>$</code> y <code>$1</code> pone el nombre encontrado.</p>
+        <p>Por ejemplo: <code>let edad = 20;</code> se convierte en <code>$edad = 20;</code>.</p>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2>Convertir impresiones — transpiler.js</h2>
+      <pre>const partes = separarArgumentos(argumentos);
+if (partes.length === 0) return 'echo "\\n";';
+if (partes.length === 1) {
+  return `echo ${partes[0]} . "\\n";`;
+}
+return `echo ${partes.join(' . " " . ')} . "\\n";`;</pre>
+      <ul>
+        <li><code>separarArgumentos</code> divide los valores de <code>console.log</code>.</li>
+        <li>PHP usa <code>echo</code> para imprimir.</li>
+        <li>El punto <code>.</code> une cadenas en PHP; se agrega un salto de línea al final.</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <h2>Conectar la interfaz con el motor</h2>
+      <pre>const validation = validateJavaScript(jsCode);
+if (!validation.valid) {
+  setPhpCode('');
+  setMessage(validation.error);
+  return;
+}
+
+try {
+  const result = transpileJsToPhp(jsCode);
+  setPhpCode(result);
+  setMessage('Transpilación terminada.');
+} catch (err) {
+  setPhpCode('');
+  setMessage(err.message || 'No se pudo transpilar el código.');
+}</pre>
+      <div class="box">
+        <p>El componente React valida primero el texto. Si es correcto, llama al transpilador y guarda el resultado en el área PHP.</p>
+        <p><code>setPhpCode</code> actualiza el estado y React vuelve a dibujar la salida.</p>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2>¿Qué reconoce?</h2>
+      <div class="columns">
+        <ul class="box">
+          <li>Variables y valores básicos.</li>
+          <li>Impresiones con console.log.</li>
+          <li>Funciones y algunas arrow functions.</li>
+          <li>Condiciones y ciclos.</li>
+        </ul>
+        <ul class="box">
+          <li>Arreglos y objetos sencillos.</li>
+          <li>Concatenación y template literals.</li>
+          <li>Algunas operaciones comunes de arreglos y texto.</li>
+          <li>Manejo básico de errores.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2>Archivos principales</h2>
+      <ul>
+        <li><strong>TranspilerPage.jsx:</strong> muestra los campos y botones.</li>
+        <li><strong>validator.js:</strong> revisa que haya texto y que la sintaxis sea válida.</li>
+        <li><strong>transpiler.js:</strong> realiza los reemplazos de JavaScript a PHP.</li>
+        <li><strong>examples.js:</strong> contiene ejemplos para probar.</li>
+        <li><strong>transpiler.test.mjs:</strong> comprueba el funcionamiento con pruebas.</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <h2>¿Cómo revisé el proyecto?</h2>
+      <div class="columns">
+        <div class="box">
+          <h3>Validación</h3>
+          <p>Comprueba que el campo no esté vacío y que el código tenga sintaxis válida.</p>
+        </div>
+        <div class="box">
+          <h3>Pruebas</h3>
+          <p>Las pruebas verifican las conversiones de variables, impresiones, funciones y otras estructuras.</p>
+        </div>
+      </div>
+      <pre style="margin-top: 18px">npm test
+npm run build</pre>
+    </section>
+
+    <section class="slide">
+      <h2>Un proyecto de alcance básico</h2>
+      <ul>
+        <li>Usa expresiones regulares para reconocer construcciones comunes.</li>
+        <li>JavaScript tiene muchos casos que estas reglas sencillas no interpretan.</li>
+        <li>Por eso, el resultado puede necesitar revisión para programas más complejos.</li>
+      </ul>
+      <p><strong>Conclusión:</strong> El proyecto muestra cómo se puede transformar código fuente de forma gradual y probar cada regla.</p>
+    </section>
+  </main>
+
+  <nav class="controls" aria-label="Controles de diapositivas">
+    <button id="previous" type="button">Anterior</button>
+    <span id="counter" aria-live="polite"></span>
+    <button id="next" type="button">Siguiente</button>
+  </nav>
+
+  <script>
+    // Reúne las diapositivas y los controles de navegación.
+    const slides = document.querySelectorAll('.slide');
+    const counter = document.getElementById('counter');
+    const previous = document.getElementById('previous');
+    const next = document.getElementById('next');
+    let current = 0;
+
+    // Activa la diapositiva indicada y actualiza el contador y botones.
+    function showSlide(index) {
+      current = index;
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('active', i === current);
+      });
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      previous.disabled = current === 0;
+      next.disabled = current === slides.length - 1;
+    }
+
+    previous.addEventListener('click', () => showSlide(current - 1));
+    next.addEventListener('click', () => showSlide(current + 1));
+    // También permite avanzar y retroceder con las flechas del teclado.
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight' && current < slides.length - 1) showSlide(current + 1);
+      if (event.key === 'ArrowLeft' && current > 0) showSlide(current - 1);
+    });
+
+    showSlide(0);
+  </script>
+</body>
+</html>
